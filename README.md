@@ -1,24 +1,45 @@
-# twitter_fetcher
+# Twitter Fetcher
 
-Run `python -m collect <X_USER_NAME>` to save the posts and replies that X makes available to your signed-in account. The Python command writes a SQLite database and downloads the photos and videos. Open `TwitterAnnotator.exe` to label posts and replies in a local archive without signing in or going online.
+Save posts, replies, photos, and videos from X (Twitter) to your computer, then label the posts and replies offline with the included Windows app.
 
 <a id="table-of-contents"></a>
 ## Table of Contents
 
+- [Why use Twitter Fetcher?](#why-use-twitter-fetcher)
 - [One-time setup](#one-time-setup)
 - [Collect an account](#collect-an-account)
+- [Check whether the run finished](#check-whether-the-run-finished)
 - [Read the archive](#read-the-archive)
 - [Annotate an archive](#annotate-an-archive)
-- [Check whether the run finished](#check-whether-the-run-finished)
-- [Run the tests](#run-the-tests)
+  - [Build and open the app](#build-and-open-the-app)
+  - [Label posts and replies](#label-posts-and-replies)
 - [Project layout](#project-layout)
+- [Run the tests](#run-the-tests)
 
-## One-time setup
+<a id="why-use-twitter-fetcher"></a>
+## ✨ Why use Twitter Fetcher?
 
-Use Python 3.11 or later. From the workspace root, run these commands in Windows PowerShell:
+- **Keep text and media together.** The collector saves posts and replies in a SQLite database you can open with a database viewer. It stores photos and videos alongside the database so you can refer to the archive without reopening X.
+- **Collect only what you need.** You can limit the number of items or collect posts without replies. If a run stops early, the items already saved stay in your archive. Rerunning with the same handle spelling updates matching records instead of creating duplicates.
+- **Turn an archive into labeled data.** Twitter Annotator lets you define your own labels, save your place, and export labeled records as JSON. It works offline and leaves the original database untouched.
+
+[↑ Back to Table of Contents](#table-of-contents)
+
+<a id="one-time-setup"></a>
+## 🛠️ One-time setup
+
+Install Git, Python 3.11 or later, and Google Chrome. If you also plan to build Twitter Annotator, use Python 3.12 x64 for both tools.
+
+In Windows PowerShell, clone the repository. If you already have a copy, open PowerShell in the folder that contains this README and skip this block.
 
 ```powershell
-cd .\outputs\twitter_fetcher
+git clone https://github.com/FidesTherese/twitter-collector.git
+cd twitter-collector
+```
+
+Create a Python environment for this project, install its dependencies and Chromium, then start the login helper:
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r collect/requirements.txt
@@ -26,85 +47,123 @@ python -m playwright install chromium
 python -m auth
 ```
 
-The login helper opens installed Google Chrome in a separate profile. Sign in to X there, open `https://x.com/home`, and close that Chrome window. The helper saves the session to `auth/storage-state.json`. Anyone with that file may be able to use your X session. Do not share or commit it. If a valid session file is already there, you can skip `python -m auth`. Use only content you are authorized to access and archive.
+The login helper opens Google Chrome with a separate profile. Sign in to X in that window, confirm that `https://x.com/home` loads, then close the window. The helper saves the session in `auth/storage-state.json`. **Treat that file like a password.** Do not share or commit it. If it already contains a valid session, you can skip `python -m auth`.
 
-If PowerShell does not allow activation, run `.\.venv\Scripts\python.exe` in place of `python` after creating the environment. See the [login helper guide](auth/README.md) for more detail.
+Run the collector commands below from the same folder with `.venv` active. If PowerShell blocks activation, use `.\.venv\Scripts\python.exe` in place of `python` after creating `.venv`. See the [login helper guide](auth/README.md) for more options.
 
 [↑ Back to Table of Contents](#table-of-contents)
 
-## Collect an account
+<a id="collect-an-account"></a>
+## 📥 Collect an account
+
+Pass an X handle, with or without `@`. Start with a small run by setting a cap. Replace `NASA` with the account you are authorized to archive.
 
 ```powershell
-python -m collect SnowfairySerina
-python -m collect "@SnowfairySerina" --max-post 100
-python -m collect SnowfairySerina -exclude-replies --max-post 100
+python -m collect NASA --max-post 50
+```
+
+For posts only, use `--exclude-replies`. Omit `--max-post` to collect without a cap.
+
+```powershell
+python -m collect NASA --exclude-replies --max-post 50
 python -m collect --help
 ```
 
 | Option | What it does |
 | --- | --- |
-| `--max-post N` | Stops after at most `N` distinct items in this run. Posts and replies both count. Omit the option to collect without a cap. |
-| `-exclude-replies` or `--exclude-replies` | Reads only the Posts tab and does not add any replies. It leaves replies already in the database alone. |
-| `--storage-state PATH` | Uses a different authorized browser session file. The default is `auth/storage-state.json` in this project. |
+| `--max-post N` | Stops after at most `N` distinct items in the run. The collector counts posts and replies together. |
+| `--exclude-replies` (also `-exclude-replies`) | Collects only from the Posts tab. It leaves existing replies in the database. |
+| `--storage-state PATH` | Uses a different authorized browser session file. The default is `auth/storage-state.json`. |
 | `--headed` | Shows the Chromium window so you can respond manually if X asks for interaction. |
 
-By default, the command reads the Replies tab first and then the Posts tab. It counts each item once even if X shows it in both tabs. The command keeps what the account wrote, including quote posts. It skips reposts, ads, and posts by other people. X may withhold older, deleted, or otherwise unavailable items. The command does not restore content that X does not serve.
+By default, the collector reads the Replies tab first and then the Posts tab. It counts each item once, keeps the account’s own posts and replies (including quote posts), and skips ads, reposts, and other people’s posts. It cannot recover items X does not show to your signed-in account.
 
 [↑ Back to Table of Contents](#table-of-contents)
 
-## Read the archive
+<a id="check-whether-the-run-finished"></a>
+## ✅ Check whether the run finished
 
-The command creates `data/<X_USER_NAME>/<X_USER_NAME>.db` and `data/<X_USER_NAME>/attachments/`. It groups downloaded files inside `attachments/` by their X item ID.
+The collector prints progress during long runs. Its last line reports how many posts and replies it saved or refreshed and how many attachments are missing. `Stopped: cursor_exhausted` means it reached the end of what X showed in the requested tabs, not necessarily the end of the account’s history. `Stopped: max_items` means it reached your requested cap.
+
+If the line says `Incomplete`, the records and files already saved are still available. Rerun to collect more or retry missing files. If X rate-limited the run, wait for the limit to clear. If X rejected the session, run `python -m auth` again.
+
+[↑ Back to Table of Contents](#table-of-contents)
+
+<a id="read-the-archive"></a>
+## 🗄️ Read the archive
+
+Look in `data/<handle>/` for `<handle>.db` and any downloaded media in `attachments/`. For example, collecting `NASA` puts the database at `data/NASA/NASA.db`. The collector groups media files by X item ID. Keep the database and the attachments folder together when moving or backing up an archive.
 
 | Table | Columns |
 | --- | --- |
 | `posts` | `user_name`, `post_content`, `published_at`, `is_attached`, `attachment` |
 | `replies` | `author_name`, `reply_to`, `replied_at`, `is_attached`, `attachment`, `reply_content` |
 
-The collector saves the full reply text that X exposes as `reply_content`. When it opens an older archive, it adds the column without deleting rows or attachments. Rerun the account to fill in text for the replies X still shows. Text stays `NULL` for older replies not seen again; a collected reply with no text has an empty string.
+Times use UTC. `is_attached = 1` means X reported media, not that the files were saved. The `attachment` column contains a folder path relative to the database, or SQL `NULL` if no file was saved for that item.
 
-Times are UTC strings such as `2026-09-08T12:25:30Z`. `is_attached` is `1` when X reports an attachment; it can be `1` even if the file could not be saved. `attachment` is a directory path relative to the database, such as `attachments/1840000000000000000`, or SQL `NULL` if no file has been saved for the item. A directory can contain several pictures or videos.
+If an older archive lacks `reply_content`, the collector adds it when it opens the archive. Rerun collection to fill in text for older replies that X still shows. Replies the collector did not see again keep `NULL`; a collected reply with no text has an empty string.
 
-The command updates repeated items instead of adding duplicate rows. Use the same handle spelling when you rerun it, and run only one process per account at a time. To keep the exact column list, the collector uses SQLite's built-in `rowid` for the X item ID. Do not `VACUUM` this database: SQLite may change those IDs. Handles reserved as device names on Windows, such as `CON`, use percent-escaped directory and database names.
-
-[↑ Back to Table of Contents](#table-of-contents)
-
-## Annotate an archive
-
-On Windows x64, open `TwitterAnnotator.exe` from a writable folder with the Microsoft Edge WebView2 Evergreen Runtime (version 122 or later) installed. Choose **New Annotation Project**, select an archive `.db`, add your labels, and choose **Posts** or **Replies**. The app leaves the database unchanged. Choose **Resume Project** later to reopen at the saved record. You do not need Python, Node.js, or a crawler sign-in to run the executable.
-
-See the [annotation guide](annotation/README.md) for shortcuts, result files, save recovery, and how to build the executable from source.
+Run only one collector per account at a time. **Do not run `VACUUM` on the archive.** SQLite may change the `rowid` values that the collector uses to match X items on later runs. Handles reserved as device names on Windows, such as `CON`, use encoded folder and database names.
 
 [↑ Back to Table of Contents](#table-of-contents)
 
-## Check whether the run finished
+<a id="annotate-an-archive"></a>
+## 🏷️ Annotate an archive
 
-Long runs print progress as records are saved. The final line gives the numbers of posts and replies saved or refreshed in the run and the number of missing attachments. `cursor_exhausted` means the requested tab or tabs reached the end X exposed. `max_items` means the requested cap stopped the run. A run succeeds only if it reached one of those stops without missing attachments or unreadable items or pages.
-
-If X stops responding while a next-page token remains, the command reports an incomplete run. It also reports access errors, rate limits, and failed attachments as incomplete. Rows and files already saved remain available. You can rerun the command to collect more pages or retry missing media. If X rate-limited the timeline, wait for the limit to clear first. If X rejected the session, recreate it with `python -m auth`.
+Twitter Annotator works with an existing archive even if you have not set up the collector. To run it, use Windows x64 with the x64 [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) (version 122 or later).
 
 [↑ Back to Table of Contents](#table-of-contents)
 
-## Run the tests
+<a id="build-and-open-the-app"></a>
+### Build and open the app
+
+If you already have `TwitterAnnotator.exe`, open it from a folder you can write to. The executable does not need Python, Node.js, an internet connection, or an X sign-in.
+
+The executable is not included in a Git clone. To build it, install Node.js 24 and use a `.venv` created with Python 3.12 x64. If you did not create one during setup, run `python -m venv .venv` with that version. Then run the build from the repository root in PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\annotation\build.ps1
+.\TwitterAnnotator.exe
+```
+
+The build downloads dependencies if they are not already cached and places the executable in the repository root.
+
+[↑ Back to Table of Contents](#table-of-contents)
+
+<a id="label-posts-and-replies"></a>
+### Label posts and replies
+
+1. Choose **New Annotation Project**. Browse to an archive `.db`, such as `data/NASA/NASA.db`, and select **Continue**.
+2. Add labels, such as `Relevant` and `Not relevant`. Choose **Posts** or **Replies**, then select **Start Annotation**. The app locks the label list when the project starts.
+3. Click a label or press **1–9** for the first nine labels. Use **← / →** to browse without labeling, **Space** to skip, and **Ctrl+Z** to undo. You can switch between posts and replies in the sidebar without losing your place in either list.
+4. To pick up later, choose **Resume Project** and select **Open project** for your saved project.
+
+The app leaves the archive unchanged and writes labeled records as JSON in `data/annotated/` next to the executable. It creates a file for each list when you label your first record in that list; skipped records are not exported. Back up `data/extraction/` and `data/sessions/` together if you want to resume a project later. The [annotation guide](annotation/README.md) covers more shortcuts, running from source, and what to do if a save fails.
+
+[↑ Back to Table of Contents](#table-of-contents)
+
+<a id="project-layout"></a>
+## 🗂️ Project layout
+
+| Directory | What you’ll find there |
+| --- | --- |
+| [`auth/`](auth/README.md) | The helper that opens Chrome for sign-in and saves a local X session. |
+| [`collect/`](collect/README.md) | The command that reads X timelines, saves posts and replies, and downloads media. |
+| [`annotation/`](annotation/README.md) | The offline labeling app and its Windows build script. The [interface](annotation/GUI/README.md) and [Python code](annotation/src/README.md) have their own guides. |
+| [`data/`](data/README.md) | The local output folder for archives and annotation projects. Git does not track these outputs. |
+| [`docs/`](docs/README.md) | The index of design notes. The detailed notes stay in the local workspace. |
+
+[↑ Back to Table of Contents](#table-of-contents)
+
+<a id="run-the-tests"></a>
+## 🧪 Run the tests
+
+From the repository root, run these commands after installing the collector dependencies and Chromium. The tests do not require a sign-in. Some start Chromium and use local examples instead of contacting X. A fresh clone skips the test that checks a local sample archive.
 
 ```powershell
 python -m unittest discover
 python -m collect --help
 python -m auth --help
 ```
-
-The tests do not need an X session. Some tests start Playwright Chromium and use local examples rather than contacting X.
-
-[↑ Back to Table of Contents](#table-of-contents)
-
-## Project layout
-
-- [`collect/`](collect/README.md) reads account timelines and saves posts, replies, and attachments.
-- [`auth/`](auth/README.md) creates the local X session used by the collector.
-- [`annotation/`](annotation/README.md) opens local archives in the offline labeling workspace.
-- [`data/`](data/README.md) holds local archives, including `SnowfairySerina`, and local annotation files.
-- [`docs/`](docs/README.md) contains the current design and older reference notes.
-
-The command no longer includes the Go, keyword-search, or batch-job workflow.
 
 [↑ Back to Table of Contents](#table-of-contents)
