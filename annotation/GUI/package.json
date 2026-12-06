@@ -1,0 +1,26 @@
+{
+  "name": "twitter-annotator-gui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^22.13.0 || >=24.0.0" },
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/test-utils": "2.4.11",
+    "jsdom": "29.0.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.3.14"
+  }
+}

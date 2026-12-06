@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- PyWebView 6.2.1 uses eval to deliver a bridge result. The app doesn't evaluate record text. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>Twitter Annotator</title>
+  </head>
+  <body>
+    <div id="app"><p role="status">Connecting to Twitter Annotator...</p></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+{
+  "long_post": {
+    "data": {
+      "user": {
+        "result": {
+          "timeline": {"timeline": {
+            "instructions": [
+              {
+                "type": "TimelineAddEntries",
+                "entries": [
+                  {
+                    "entryId": "tweet-100",
+                    "content": {
+                      "entryType": "TimelineTimelineItem",
+                      "itemContent": {
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "100",
+                            "core": {"user_results": {"result": {"legacy": {"screen_name": "alice"}}}},
+                            "note_tweet": {"note_tweet_results": {"result": {"text": "long climate law post"}}},
+                            "legacy": {
+                              "created_at": "Mon Sep 08 14:25:30 +0000 2026",
+                              "full_text": "truncated",
+                              "favorite_count": 9,
+                              "retweet_count": 3,
+                              "reply_count": 2,
+                              "in_reply_to_screen_name": null,
+                              "extended_entities": {
+                                "media": [
+                                  {"type": "photo", "media_url_https": "https://pbs.twimg.com/media/a.jpg"},
+                                  {
+                                    "type": "video",
+                                    "video_info": {
+                                      "variants": [
+                                        {"content_type": "application/x-mpegURL", "url": "https://video.twimg.com/a.m3u8"},
+                                        {"content_type": "video/mp4", "bitrate": 256000, "url": "https://video.twimg.com/a-low.mp4"},
+                                        {"content_type": "video/mp4", "bitrate": 2176000, "url": "https://video.twimg.com/a-high.mp4"}
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {"entryId": "cursor-bottom-0", "content": {"entryType": "TimelineTimelineCursor", "value": "NEXT"}}
+                ]
+              }
+            ]
+          }}
+        }
+      }
+    }
+  },
+  "archive": {
+    "data": {
+      "user": {
+        "result": {
+          "timeline_v2": {
+            "timeline": {
+              "instructions": [
+                {
+                  "type": "TimelineAddEntries",
+                  "entries": [
+                    {
+                      "entryId": "tweet-200",
+                      "content": {
+                        "itemContent": {
+                          "tweet_results": {
+                            "result": {
+                              "__typename": "Tweet",
+                              "rest_id": "200",
+                              "core": {"user_results": {"result": {"legacy": {"screen_name": "Target_User"}}}},
+                              "legacy": {
+                                "created_at": "Mon Sep 08 15:00:00 +0000 2026",
+                                "full_text": "a reply",
+                                "favorite_count": 4,
+                                "retweet_count": 1,
+                                "reply_count": 2,
+                                "in_reply_to_status_id_str": "199",
+                                "in_reply_to_screen_name": "other_user"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "entryId": "tweet-201",
+                      "content": {
+                        "itemContent": {
+                          "tweet_results": {
+                            "result": {
+                              "__typename": "TweetWithVisibilityResults",
+                              "tweet": {
+                                "__typename": "Tweet",
+                                "rest_id": "201",
+                                "core": {"user_results": {"result": {"legacy": {"screen_name": "target_user"}}}},
+                                "legacy": {
+                                  "created_at": "Mon Sep 08 15:01:00 +0000 2026",
+                                  "full_text": "a quote",
+                                  "favorite_count": 5,
+                                  "retweet_count": 2,
+                                  "reply_count": 1,
+                                  "quoted_status_id_str": "88",
+                                  "quoted_status_result": {"result": {"__typename": "Tweet", "rest_id": "88", "core": {"user_results": {"result": {"legacy": {"screen_name": "quoted_author"}}}}, "legacy": {"created_at": "Mon Sep 08 14:58:00 +0000 2026", "full_text": "fully normalizable quoted post"}}}
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "entryId": "tweet-202",
+                      "content": {
+                        "itemContent": {
+                          "tweet_results": {
+                            "result": {
+                              "__typename": "Tweet",
+                              "rest_id": "202",
+                              "core": {"user_results": {"result": {"legacy": {"screen_name": "target_user"}}}},
+                              "legacy": {
+                                "created_at": "Mon Sep 08 15:02:00 +0000 2026",
+                                "full_text": "animated",
+                                "favorite_count": 6,
+                                "retweet_count": 3,
+                                "reply_count": 0,
+                                "extended_entities": {"media": [{"type": "animated_gif", "video_info": {"variants": [{"content_type": "video/mp4", "url": "https://video.twimg.com/loop.mp4"}]}}]}
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "entryId": "tweet-203",
+                      "content": {"itemContent": {"tweet_results": {"result": {"__typename": "Tweet", "rest_id": "203", "core": {"user_results": {"result": {"legacy": {"screen_name": "target_user"}}}}, "legacy": {"created_at": "Mon Sep 08 15:03:00 +0000 2026", "full_text": "RT @someone: copied", "retweeted_status_result": {"result": {"__typename": "Tweet", "rest_id": "77", "core": {"user_results": {"result": {"legacy": {"screen_name": "source_author"}}}}, "legacy": {"created_at": "Mon Sep 08 14:57:00 +0000 2026", "full_text": "fully normalizable retweeted post"}}}}}}}}
+                    },
+                    {
+                      "entryId": "tweet-204",
+                      "content": {"itemContent": {"tweet_results": {"result": {"__typename": "Tweet", "rest_id": "204", "core": {"user_results": {"result": {"legacy": {"screen_name": "someone_else"}}}}, "legacy": {"created_at": "Mon Sep 08 15:04:00 +0000 2026", "full_text": "recommendation"}}}}}
+                    },
+                    {
+                      "entryId": "promoted-tweet-205",
+                      "content": {"itemContent": {"tweet_results": {"result": {"__typename": "Tweet", "rest_id": "205", "core": {"user_results": {"result": {"legacy": {"screen_name": "target_user"}}}}, "legacy": {"created_at": "Mon Sep 08 15:05:00 +0000 2026", "full_text": "advertisement"}}}}}
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "media_only": {
+    "data": {
+      "user": {
+        "result": {
+          "timeline": {"timeline": {
+            "instructions": [
+              {
+                "type": "TimelineAddEntries",
+                "entries": [
+                  {
+                    "entryId": "tweet-300",
+                    "content": {
+                      "itemContent": {
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "300",
+                            "core": {"user_results": {"result": {"legacy": {"screen_name": "photographer"}}}},
+                            "legacy": {
+                              "created_at": "Mon Sep 08 16:00:00 +0000 2026",
+                              "full_text": "",
+                              "extended_entities": {"media": [{"type": "photo", "media_url_https": "https://pbs.twimg.com/media/picture.png?tag=one"}]}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }}
+        }
+      }
+    }
+  }
+}

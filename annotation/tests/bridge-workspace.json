@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "data": {
+    "project_id": "64b29f55-57a9-4940-b3a7-afb40e336f40",
+    "account_name": "Éxample #100%",
+    "source_db": "C:\\fixtures\\Éxample #100%.db",
+    "labels": ["Good"],
+    "active_dataset": "replies",
+    "revision": 0,
+    "progress": {
+      "posts": {
+        "total": 0,
+        "eligible": 0,
+        "invalid": 0,
+        "annotated": 0,
+        "skipped": 0,
+        "unreviewed": 0,
+        "label_counts": [{ "label": "Good", "count": 0 }],
+        "review_complete": true
+      },
+      "replies": {
+        "total": 1,
+        "eligible": 1,
+        "invalid": 0,
+        "annotated": 0,
+        "skipped": 0,
+        "unreviewed": 1,
+        "label_counts": [{ "label": "Good", "count": 0 }],
+        "review_complete": false
+      }
+    },
+    "record": { "index": 0, "text": "Reply", "timestamp": "reply time", "state": "unreviewed", "label": null },
+    "can_previous": false,
+    "can_next": false,
+    "can_undo": false,
+    "save_status": "saved"
+  }
+}
